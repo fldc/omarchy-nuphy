@@ -39,7 +39,7 @@ if args[0]=='settings':
                 raw=args[args.index(flag)+1]
                 settings[key]=(raw=='on') if key=='auto_sleep' else (raw if key=='accessory' else int(raw))
         path.write_text(json.dumps(settings))
-        print(json.dumps({'verified':True})); sys.exit(0)
+        print(json.dumps(dict(settings, dry_run=False))); sys.exit(0)
     if '--accessory' not in args: del settings['accessory']
     print(json.dumps(settings)); sys.exit(0)
 assert args[0]=='keymap', args

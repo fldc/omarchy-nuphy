@@ -14,14 +14,32 @@ firmware setting and is not presented as one. HE configuration is unsupported.
 
 ## CLI contract
 
-The integration uses the supplied mechanical-protocol `settings get/set --json`
-interface. The local debug executable's `settings`, `settings get` and
-`settings set --help` output confirmed its command/selector flags without HID
-access. At implementation time, the specified `src/settings_cmd.rs` was absent
-and `src/cli.rs` / `docs/usage.md` in the nuphyctl checkout did not contain the
-settings changes; no files in that repository were modified. Set-result JSON is
-not assumed to imply success: the plugin independently gets settings and checks
-requested values after every write attempt, including failed/partial writes.
+The minimum supported settings backend is [nuphyctl v0.7.0](https://github.com/fldc/nuphyctl/releases/tag/v0.7.0),
+source commit `64f0dd5267dd3a3da1bae486753609a23d39f832`. The mechanical-protocol
+`settings get/set --json` contract is now released. Its
+[`src/settings_cmd.rs`](https://github.com/fldc/nuphyctl/blob/64f0dd5267dd3a3da1bae486753609a23d39f832/src/settings_cmd.rs),
+[`src/cli.rs`](https://github.com/fldc/nuphyctl/blob/64f0dd5267dd3a3da1bae486753609a23d39f832/src/cli.rs)
+and [`docs/usage.md`](https://github.com/fldc/nuphyctl/blob/64f0dd5267dd3a3da1bae486753609a23d39f832/docs/usage.md)
+provide the published interface. Set-result JSON is not assumed to imply
+success: the plugin independently gets settings and checks requested values
+after every write attempt, including failed/partial writes.
+
+The CLI does not expose `--version`. Runtime checks therefore detect settings
+command support, and unavailable-backend messages state the 0.7.0 minimum; there
+is no numeric version pin or automatic download. Other plugin features retain
+their existing backend behavior.
+
+The documented AUR dependency is `nuphyctl-bin 0.7.0-1`, pushed as AUR commit
+`49582d479de19bd3cc1f36402d2e503c9bb482e7`. RPC metadata may briefly lag that push.
+The supplied release evidence at
+`/home/fredrik/Work/release-evidence/nuphyctl-v0.7.0/verification-summary.json`
+records independent archive/executable provenance verification for x86_64 and
+aarch64, the [release workflow](https://github.com/fldc/nuphyctl/actions/runs/42907310495),
+a preserved packaged x86_64 executable SHA-256 of
+`2d2832c72a312699e409bfb2008d6d756fce64685c5fa98c99f9df4ec93f9197`,
+and all 143 notice-tree entries preserved in the Arch package. This is supplied
+backend-release evidence, not an additional verification run by this plugin.
+No files in the nuphyctl repository were changed for this update.
 
 Older backends produce a clear unavailable error. A missing CLI, unsupported HE
 model, malformed response, changed device, CLI timeout, conflicting edited field,

@@ -41,7 +41,7 @@ class SettingsTests(unittest.TestCase):
                 value = command[command.index(flag) + 1]
                 self.values[key] = (value == 'on') if key == 'auto_sleep' else (value if key == 'accessory' else int(value))
         if self.fail: raise RuntimeError('partial write')
-        return subprocess.CompletedProcess(command, 0, '{"verified":true}', '')
+        return subprocess.CompletedProcess(command, 0, json.dumps(dict(self.values, dry_run=False)), '')
 
     def load(self, accessory=False):
         return self.settings.execute('settings-load', DEVICE, {'accessory': accessory})
@@ -111,6 +111,8 @@ class SettingsTests(unittest.TestCase):
             state = self.load()
         self.assertFalse(state['known'])
         self.assertIn('Upgrade nuphyctl', state['error'])
+        self.assertIn('0.7.0 or newer', state['error'])
+        self.assertFalse(any(c[2]=='set' for c in self.calls))
 
     def test_missing_cli_and_he_are_unavailable(self):
         with patch.object(backend, 'run_command', side_effect=FileNotFoundError('nuphyctl')):

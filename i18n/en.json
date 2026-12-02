@@ -65,7 +65,7 @@
   "settingsTab": "Settings",
   "settingsRefreshHelp": "Read the keyboard again and discard pending settings edits.",
   "settingsWorking": "Reading or applying keyboard settings…",
-  "settingsUnavailable": "Refresh to read settings. A compatible nuphyctl backend and mechanical keyboard are required; HE settings are unsupported.",
+  "settingsUnavailable": "Refresh to read settings. Requires nuphyctl 0.7.0 or newer and a mechanical keyboard; HE settings are unsupported.",
   "settingsApplied": "Settings applied and read back successfully.",
   "settingsUnchanged": "The keyboard already matches these settings.",
   "autoSleep": "Auto Sleep",

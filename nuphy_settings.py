@@ -5,6 +5,8 @@ import subprocess
 
 import nuphy_backend as backend
 
+MIN_SETTINGS_VERSION = '0.7.0'
+
 FIELDS = {'auto_sleep', 'level1_minutes', 'level2_minutes', 'accessory'}
 
 
@@ -45,7 +47,7 @@ class Settings:
         if result.returncode:
             diagnostic = (result.stderr or result.stdout).strip()[:600]
             if any(word in diagnostic.lower() for word in ('unrecognized subcommand', 'unknown subcommand', 'unexpected argument', 'unrecognized option')):
-                raise RuntimeError('Settings unavailable: this nuphyctl backend does not support the settings commands. Upgrade nuphyctl or select a compatible development build.')
+                raise RuntimeError(f'Settings unavailable: nuphyctl {MIN_SETTINGS_VERSION} or newer is required. Upgrade nuphyctl; this backend does not support the settings commands.')
             raise RuntimeError(diagnostic or 'Unable to access keyboard settings')
         return result.stdout
 
