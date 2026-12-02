@@ -127,7 +127,8 @@ def state_lock(timeout=2):
 def theme_color():
     try:
         color = read_text(THEME, 128).strip()
-        return color.lower() if re.fullmatch(r'#[0-9a-fA-F]{6}', color) else ''
+        match = re.fullmatch(r'#?([0-9a-fA-F]{6})', color)
+        return '#' + match[1].lower() if match else ''
     except (OSError, ValueError, subprocess.SubprocessError):
         return ''
 

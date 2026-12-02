@@ -69,7 +69,8 @@ class WorkerIntegrationTests(unittest.TestCase):
         self.assertEqual(self.log.read_text().splitlines(), ['list'])
 
     def test_theme_event_updates_without_cli_commands(self):
-        self.theme.write_text('#abcdef')
+        self.assertEqual(self.initial['theme'], '#123456')
+        self.theme.write_text('ABCDEF\n')
         result = self.receive()
         self.assertEqual(result['theme'], '#abcdef')
         self.assertEqual(self.log.read_text().splitlines(), ['list'])
