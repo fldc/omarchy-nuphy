@@ -133,6 +133,15 @@ def theme_color():
         return ''
 
 
+def theme_name():
+    try:
+        name = read_text(THEME.parent.parent / 'theme.name', 256).strip()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ''
+    # Match the display name from "omarchy theme current".
+    return ' '.join(word[:1].upper() + word[1:] for word in name.split('-')).strip()
+
+
 def select_device(output):
     """Rank only verified NuPhy interfaces; never target an unrelated HID."""
     devices = []
@@ -292,6 +301,7 @@ class Worker:
                 state['error'] = str(error)[:600]
                 state['retryAfter'] = time.time() + RETRY_SECONDS
             save_state(path, state)
-        return {**state, 'theme': theme_color(), 'keyboardName': self.device['name'] if self.device else '',
+        return {**state, 'theme': theme_color(), 'themeName': theme_name(),
+                'keyboardName': self.device['name'] if self.device else '',
                 'connected': self.device is not None, 'discoveryError': self.discovery_error,
                 'setupIssue': self.setup_issue}

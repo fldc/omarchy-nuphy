@@ -27,10 +27,11 @@ class BackendTests(unittest.TestCase):
         self.state_dir = Path(self.tmp.name)
         self.device = b.select_device(device_line())
         self.device['identity'] = 'generation-1'
-        for name, value in [('STATE', self.state_dir), ('THEME', self.state_dir / 'keyboard.rgb')]:
+        for name, value in [('STATE', self.state_dir), ('THEME', self.state_dir / 'theme/keyboard.rgb')]:
             p = patch.object(b, name, value)
             p.start()
             self.addCleanup(p.stop)
+        b.THEME.parent.mkdir()
         b.THEME.write_text('#123456')
         identity = patch.object(b, 'device_identity', side_effect=lambda device: device['identity'])
         identity.start()

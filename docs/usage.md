@@ -7,6 +7,9 @@ CLI cannot identify an automatic target, it falls back to “NuPhy keyboard”.
 
 ## Lighting
 
+The **Follow Omarchy theme** switch shows the current theme name. The theme
+color appears below the keyboard name. Both update when you switch themes.
+
 Click the keyboard icon, open **Lighting**, select a lighting zone, edit its
 preferences and click **Apply lighting**. To sync a zone, check **Follow Omarchy
 theme** and Apply.

@@ -42,6 +42,14 @@ FloatingWindow {
     running: true
     onTriggered: {
       try {
+        var syncToggle = window.child(editor, "syncToggle")
+        window.check(syncToggle.description === "", "missing theme name leaves the switch label alone")
+        editor.snapshot = Object.assign({}, editor.snapshot, {themeName: "White V2"})
+        window.check(syncToggle.visible && syncToggle.description === "White V2", "switch shows the current theme before sync")
+        syncToggle.clicked()
+        editor.snapshot = Object.assign({}, editor.snapshot, {themeName: "Tokyo Night V3"})
+        window.check(syncToggle.checked && syncToggle.description === "Tokyo Night V3", "theme name updates while syncing")
+        syncToggle.clicked()
         var brightness = window.child(editor, "brightness")
         window.check(brightness !== null, "brightness slider exists")
         window.check(brightness.value === 70, "initial preferences loaded")

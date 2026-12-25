@@ -150,8 +150,10 @@ Controls.ScrollView {
       onChanged: function(value) { root.selectZone(value) }
     }
     Ui.Toggle {
+      objectName: "syncToggle"
       Layout.fillWidth: true
       label: strings.t("sync")
+      description: root.snapshot.themeName || ""
       checked: root.syncing
       foreground: Commons.Color.popups.text
       onClicked: root.syncing = !root.syncing

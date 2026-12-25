@@ -56,7 +56,7 @@ class Watcher:
                 kind = self.kinds.get(wd)
                 if mask & 0x00004000:  # IN_Q_OVERFLOW
                     changed.update(('theme', 'device'))
-                elif (kind == 'theme' and name in (b'', b'keyboard.rgb', b'theme', b'current')) or (kind == 'device' and name.startswith(b'hidraw')):
+                elif (kind == 'theme' and name in (b'', b'keyboard.rgb', b'theme.name', b'theme', b'current')) or (kind == 'device' and name.startswith(b'hidraw')):
                     changed.add(kind)
                 if mask & 0x00008000:  # IN_IGNORED
                     self.kinds.pop(wd, None)

@@ -75,6 +75,19 @@ class WorkerIntegrationTests(unittest.TestCase):
         self.assertEqual(result['theme'], '#abcdef')
         self.assertEqual(self.log.read_text().splitlines(), ['list'])
 
+    def test_theme_name_updates_even_when_color_is_unchanged(self):
+        self.assertEqual(self.initial['themeName'], '')
+        name = self.theme.parent.parent / 'theme.name'
+        name.write_text('white-v2\n')
+        result = self.receive()
+        self.assertEqual(result['themeName'], 'White V2')
+        self.assertEqual(result['theme'], '#123456')
+        name.write_text('tokyo-night\n')
+        self.assertEqual(self.receive()['themeName'], 'Tokyo Night')
+        name.unlink()
+        self.assertEqual(self.receive()['themeName'], '')
+        self.assertEqual(self.log.read_text().splitlines(), ['list'])
+
     def test_apply_without_device_never_runs_rgb_command(self):
         result = self.request({'action': 'apply', 'zone': 'main', 'config': {}, 'id': 1})
         self.assertIn('NuPhy control interface', result['error'])
