@@ -142,10 +142,12 @@ preserves the timers. Changes remain pending across popup closes and monitors.
 and discards pending settings edits. A disconnect or different device clears
 settings drafts; stale readings cannot authorize a write.
 
-Accessory reads are opt-in: choose **Read accessory switch** only for a board
-with a swappable knob/button. A successful read enables **Accessory Switch** with
-**Knob** and **Button** choices. An unsupported accessory read leaves sleep
-controls available. Opening Settings never probes the accessory automatically.
+On verified swappable-accessory models (currently Air75 V3), opening
+**Settings** reads the accessory switch automatically and shows **Accessory
+Switch** with **Knob** and **Button** choices. On other models, accessory reads
+remain opt-in via **Read accessory switch** so unsupported boards are not probed
+automatically. An unsupported or failed accessory read leaves sleep controls
+available.
 
 The worker checks device identity and all HID interface selectors, rereads
 settings before applying, and stops if edited fields changed externally. After

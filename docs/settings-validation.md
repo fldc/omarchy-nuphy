@@ -5,7 +5,8 @@ Implemented in the Settings tab:
 - Auto Sleep, with timers preserved when disabled.
 - Level 1 Sleep (lights off, 1–127 minutes) and Level 2 Sleep (lights and
   communication off, 5–127 minutes). Level 2 follows Level 1.
-- Opt-in Accessory Switch read and Knob / Button selection for compatible boards.
+- Automatic Accessory Switch read on verified swappable models (Air75 V3), with
+  opt-in read and Knob / Button selection for other compatible boards.
 - Shared pending edits, explicit Apply / Discard / Refresh, device-generation
   checks, edited-field conflict checks and verified readback after writes.
 

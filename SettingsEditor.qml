@@ -90,7 +90,7 @@ ColumnLayout {
           }
         }
       }
-      PlainText { Layout.fillWidth: true; text: strings.t("accessoryHelp") }
+      PlainText { objectName: "accessoryHelp"; Layout.fillWidth: true; visible: !root.accessoryKnown; text: strings.t("accessoryHelp") }
       Ui.Button {
         objectName: "readAccessory"
         Layout.fillWidth: true; text: strings.t("readAccessory"); bordered: true; focusable: true

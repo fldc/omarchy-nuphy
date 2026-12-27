@@ -8,6 +8,13 @@ import nuphy_backend as backend
 MIN_SETTINGS_VERSION = '0.7.0'
 
 FIELDS = {'auto_sleep', 'level1_minutes', 'level2_minutes', 'accessory'}
+AUTO_ACCESSORY_MODELS = (re.compile(r'\bair75\s*v3\b', re.I),)
+
+
+def supports_auto_accessory(device):
+    name = device.get('name', '') if isinstance(device, dict) else ''
+    return bool(name and not re.search(r'\bHE\b', name, re.I)
+                and any(pattern.search(name) for pattern in AUTO_ACCESSORY_MODELS))
 
 
 def validate(values):
@@ -69,13 +76,18 @@ class Settings:
         self.state = {'identity': device['identity'] if device else '', 'known': False}
         if not device:
             raise ValueError('Connect one unambiguous NuPhy keyboard')
-        values = self.read(device)
-        self.state.update(known=True, values=values, error='', accessoryError='', message='')
-        if accessory:
+        accessory_error = ''
+        if accessory or supports_auto_accessory(device):
             try:
-                self.state['values'] = self.read(device, True)
+                values = self.read(device, True)
+                self.state.update(known=True, values=values, error='', accessoryError='', message='')
+                return self.state
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                raise
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-                self.state['accessoryError'] = str(error)[:600]
+                accessory_error = str(error)[:600]
+        values = self.read(device)
+        self.state.update(known=True, values=values, error='', accessoryError=accessory_error, message='')
         return self.state
 
     def apply(self, device, payload):

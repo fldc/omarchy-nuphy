@@ -6,14 +6,14 @@ import shutil
 import sys
 
 
-def prepare(root):
+def prepare(root, device_name='NuPhy Test'):
     source = Path(__file__).parents[1]
     for name in ['nuphy_worker.py', 'nuphy_backend.py', 'nuphy_keymap.py', 'nuphy_io.py', 'nuphy_settings.py']:
         shutil.copy(source / name, root / name)
     node = root / 'fake-device'
     node.touch()
     device = dict(path=str(node), vid=6645, pid=4136, iface=3, page=1, usage=0,
-                  name='NuPhy Test', serial='test-unique-123')
+                  name=device_name, serial='test-unique-123')
     with (root / 'nuphy_backend.py').open('a') as out:
         out.write('\n# Test-only discovery; this copy never enumerates real hardware.\n')
         out.write('def discover_device():\n    device = ' + repr(device) + '\n    device["identity"] = device_identity(device)\n    return device\n')

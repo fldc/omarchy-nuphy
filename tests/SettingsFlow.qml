@@ -8,6 +8,7 @@ FloatingWindow {
   implicitWidth: 420; implicitHeight: 800; visible: true
   property int phase: 0
   property int ticks: 0
+  readonly property bool autoAccessory: Quickshell.env("NUPHY_TEST_AUTO_ACCESSORY") === "1"
   TestEvent { id: events }
   Plugin.Service { id: service; workerCommand: ["python3", "-u", Quickshell.env("NUPHY_TEST_WORKER")] }
   Plugin.NuphyEditor { id: editor; width: 380; height: 760; service: service }
@@ -29,7 +30,13 @@ FloatingWindow {
           window.phase = 1
         } else if (window.phase === 1 && service.settingsCurrent) {
           window.check(editor.settingsTab && !editor.keymapTab, "Settings tab selects new editor")
-          window.check(!second.accessoryKnown, "Accessory must not be probed automatically")
+          if (window.autoAccessory) {
+            window.check(second.accessoryKnown && second.value("accessory") === "knob", "Verified swappable model reads accessory automatically")
+            window.check(!window.child(editor, "accessoryHelp").visible && !window.child(editor, "readAccessory").visible && window.child(editor, "accessorySwitch").visible, "Auto-loaded accessory shows dropdown directly")
+          } else {
+            window.check(!second.accessoryKnown, "Accessory must not be probed automatically on unknown models")
+            window.check(window.child(editor, "accessoryHelp").visible && window.child(editor, "readAccessory").visible, "Unknown board shows opt-in accessory controls")
+          }
           window.child(editor, "autoSleep").clicked()
           window.check(service.settingsDraft.auto_sleep === false && second.value("auto_sleep") === false, "Shared draft stages toggle")
           window.check(service.settings.values.auto_sleep === true, "Staging never updates keyboard state")
@@ -53,10 +60,11 @@ FloatingWindow {
           window.check(!window.child(editor, "level2_minutes-minus").enabled, "Level 2 lower timer limit")
           window.child(editor, "settingsDiscard").clicked()
           window.check(!service.settingsDirty && second.value("level1_minutes") === 6, "Discard restores shared readings")
-          window.child(editor, "readAccessory").clicked()
+          if (!window.autoAccessory) window.child(editor, "readAccessory").clicked()
           window.phase = 3
         } else if (window.phase === 3 && service.settingsCurrent) {
-          window.check(second.accessoryKnown && second.value("accessory") === "knob", "Explicit accessory read")
+          window.check(second.accessoryKnown && second.value("accessory") === "knob", "Accessory value ready")
+          window.check(!window.child(editor, "accessoryHelp").visible && !window.child(editor, "readAccessory").visible, "Loaded accessory hides opt-in controls")
           var dropdown = window.child(editor, "accessorySwitch")
           dropdown.value = "button"
           dropdown.changed("button")

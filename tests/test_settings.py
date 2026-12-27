@@ -6,10 +6,11 @@ import unittest
 from unittest.mock import patch
 
 import nuphy_backend as backend
-from nuphy_settings import Settings, validate
+from nuphy_settings import Settings, supports_auto_accessory, validate
 
 VALUES = dict(auto_sleep=True, level1_minutes=6, level2_minutes=24, accessory='knob')
 DEVICE = dict(identity='one', path='/dev/hidraw99', vid=6645, pid=1, iface=3, page=1, usage=0, name='NuPhy Test')
+AIR75 = dict(DEVICE, name='NuPhy Air75 V3')
 
 
 class SettingsTests(unittest.TestCase):
@@ -43,12 +44,12 @@ class SettingsTests(unittest.TestCase):
         if self.fail: raise RuntimeError('partial write')
         return subprocess.CompletedProcess(command, 0, json.dumps(dict(self.values, dry_run=False)), '')
 
-    def load(self, accessory=False):
-        return self.settings.execute('settings-load', DEVICE, {'accessory': accessory})
+    def load(self, accessory=False, device=DEVICE):
+        return self.settings.execute('settings-load', device, {'accessory': accessory})
 
-    def apply(self, changes):
+    def apply(self, changes, device=DEVICE):
         original = {key: self.settings.state['values'][key] for key in changes}
-        return self.settings.execute('settings-apply', DEVICE, dict(identity='one', changes=changes, original=original))
+        return self.settings.execute('settings-apply', device, dict(identity=device['identity'], changes=changes, original=original))
 
     def test_plain_read_does_not_probe_accessory_or_write(self):
         state = self.load()
@@ -56,6 +57,34 @@ class SettingsTests(unittest.TestCase):
         self.assertNotIn('accessory', state['values'])
         self.assertEqual(len(self.calls), 1)
         self.assertNotIn('--accessory', self.calls[0])
+
+    def test_verified_swappable_model_reads_accessory_automatically(self):
+        self.assertTrue(supports_auto_accessory(AIR75))
+        self.assertTrue(supports_auto_accessory({'name': 'air75v3'}))
+        for name in ('NuPhy Test', 'NuPhy Air75 V2', 'NuPhy Halo75', 'NuPhy Air75 V3 HE', ''):
+            self.assertFalse(supports_auto_accessory({'name': name}))
+        self.assertFalse(supports_auto_accessory(None))
+        state = self.load(device=AIR75)
+        self.assertTrue(state['known'])
+        self.assertEqual(state['values']['accessory'], 'knob')
+        self.assertEqual(len(self.calls), 1)
+        self.assertIn('--accessory', self.calls[0])
+        self.assertEqual(self.apply({'accessory': 'button'}, device=AIR75)['values']['accessory'], 'button')
+
+    def test_auto_accessory_failure_falls_back_to_sleep_and_timeout_fails_fast(self):
+        original = self.settings.read
+        def read(device, accessory=False):
+            if accessory: raise RuntimeError('Accessory unsupported')
+            return original(device, accessory)
+        with patch.object(self.settings, 'read', side_effect=read):
+            state = self.load(device=AIR75)
+        self.assertTrue(state['known'])
+        self.assertIn('unsupported', state['accessoryError'])
+        self.assertNotIn('accessory', state['values'])
+        with patch.object(backend, 'run_command', side_effect=subprocess.TimeoutExpired(['nuphyctl'], 30)) as run_mock:
+            state = self.load(device=AIR75)
+        self.assertFalse(state['known'])
+        self.assertEqual(run_mock.call_count, 1)
 
     def test_accessory_requires_opt_in(self):
         self.load()
