@@ -45,15 +45,25 @@ FloatingWindow {
           window.check(service.settingsDirty, "Background snapshots cannot clear a new draft")
           service.stageSetting("level1_minutes", 127)
           window.check(!window.child(editor, "level1_minutes-plus").enabled, "Upper timer limit")
-          service.stageSetting("level1_minutes", 5)
-          window.check(!window.child(editor, "level1_minutes-minus").enabled, "Lower timer limit")
+          service.stageSetting("level1_minutes", 2)
+          window.check(window.child(editor, "level1_minutes-minus").enabled, "Level 1 allows values down to 1")
+          service.stageSetting("level1_minutes", 1)
+          window.check(!window.child(editor, "level1_minutes-minus").enabled, "Level 1 lower timer limit")
+          service.stageSetting("level2_minutes", 5)
+          window.check(!window.child(editor, "level2_minutes-minus").enabled, "Level 2 lower timer limit")
           window.child(editor, "settingsDiscard").clicked()
           window.check(!service.settingsDirty && second.value("level1_minutes") === 6, "Discard restores shared readings")
           window.child(editor, "readAccessory").clicked()
           window.phase = 3
         } else if (window.phase === 3 && service.settingsCurrent) {
           window.check(second.accessoryKnown && second.value("accessory") === "knob", "Explicit accessory read")
-          window.child(editor, "accessorySwitch").changed("button")
+          var dropdown = window.child(editor, "accessorySwitch")
+          dropdown.value = "button"
+          dropdown.changed("button")
+          window.child(editor, "settingsDiscard").clicked()
+          window.check(dropdown.value === "knob", "Discard restores accessory dropdown after imperative selection")
+          dropdown.value = "button"
+          dropdown.changed("button")
           window.child(editor, "settingsApply").clicked()
           window.phase = 4
         } else if (window.phase === 4) {

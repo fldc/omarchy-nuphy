@@ -133,9 +133,9 @@ restore, whole-mode reset, or macro editor is included.
 ## Keyboard settings
 
 Open **Settings** to read Auto Sleep and both sleep timers from a mechanical
-NuPhy keyboard using the NuPhy IO protocol. **Level 1 Sleep** turns off lights;
-**Level 2 Sleep** turns off lights and communication and follows Level 1. Both
-ranges are 5–127 minutes. Use the − / + controls to edit; disabling Auto Sleep
+NuPhy keyboard using the NuPhy IO protocol. **Level 1 Sleep** turns off lights
+(1–127 minutes); **Level 2 Sleep** turns off lights and communication (5–127
+minutes) and follows Level 1. Use the − / + controls to edit; disabling Auto Sleep
 preserves the timers. Changes remain pending across popup closes and monitors.
 **Apply settings** sends only edited fields and verifies the keyboard's readback.
 **Discard changes** restores the displayed readings. **Refresh** rereads hardware

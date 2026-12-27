@@ -123,10 +123,19 @@ class SettingsTests(unittest.TestCase):
         self.assertFalse(self.calls)
 
     def test_invalid_and_incomplete_values(self):
-        for values in ({'reset':True},{'auto_sleep':1},{'level1_minutes':4},{'level2_minutes':128},{'level2_minutes':True},{'accessory':'bad'}):
+        for values in ({'reset':True},{'auto_sleep':1},{'level1_minutes':0},{'level1_minutes':128},{'level1_minutes':True},{'level2_minutes':4},{'level2_minutes':128},{'level2_minutes':True},{'accessory':'bad'}):
             with self.assertRaises(ValueError): validate(values)
+        self.assertEqual(validate({'level1_minutes':1, 'level2_minutes':5}), {'level1_minutes':1, 'level2_minutes':5})
         with patch.object(backend,'run_command',return_value=subprocess.CompletedProcess([],0,'{}','')):
             self.assertFalse(self.load()['known'])
+
+    def test_short_level1_timer_loads_sleep_and_accessory(self):
+        self.values['level1_minutes'] = 2
+        self.values['level2_minutes'] = 28
+        state = self.load(True)
+        self.assertTrue(state['known'])
+        self.assertEqual(state['values'], dict(auto_sleep=True, level1_minutes=2, level2_minutes=28, accessory='knob'))
+        self.assertEqual(self.apply({'level1_minutes':1})['values']['level1_minutes'], 1)
 
     def test_accessory_read_failure_preserves_sleep_controls(self):
         original = self.settings.read

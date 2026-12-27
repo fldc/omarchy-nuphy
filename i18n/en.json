@@ -72,7 +72,7 @@
   "autoSleepHelp": "Disabling auto sleep preserves both timers.",
   "level1Sleep": "Level 1 Sleep · lights off",
   "level2Sleep": "Level 2 Sleep · lights and communication off",
-  "sleepOrder": "Timers range from 5–127 minutes. Level 2 follows Level 1.",
+  "sleepOrder": "Level 1: 1–127 minutes. Level 2: 5–127 minutes and follows Level 1.",
   "settingsMinutes": "%1 min",
   "accessoryHelp": "Read this only on a keyboard with a swappable knob/button. Other models may not support the accessory switch.",
   "readAccessory": "Read accessory switch",

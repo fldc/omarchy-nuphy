@@ -20,8 +20,11 @@ def validate(values):
         elif key == 'accessory':
             if value not in ('knob', 'button'):
                 raise ValueError('Accessory must be knob or button')
+        elif key == 'level1_minutes':
+            if type(value) is not int or not 1 <= value <= 127:
+                raise ValueError('Level 1 sleep timer must be 1–127 minutes')
         elif type(value) is not int or not 5 <= value <= 127:
-            raise ValueError('Sleep timers must be 5–127 minutes')
+            raise ValueError('Level 2 sleep timer must be 5–127 minutes')
     return values
 
 

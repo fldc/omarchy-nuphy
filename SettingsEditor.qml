@@ -22,6 +22,7 @@ ColumnLayout {
     if (service && key in (service.settingsDraft || {})) return service.settingsDraft[key]
     return state.values ? state.values[key] : undefined
   }
+  function minMinutes(key) { return key === "level1_minutes" ? 1 : 5 }
   function stage(key, value) { if (editable) service.stageSetting(key, value) }
   RowLayout {
     Layout.fillWidth: true
@@ -72,7 +73,7 @@ ColumnLayout {
             Ui.Button {
               objectName: timerRow.modelData + "-minus"
               text: "−"; focusable: true; foreground: Commons.Color.popups.text
-              enabled: root.editable && root.value("auto_sleep") === true && root.value(timerRow.modelData) > 5
+              enabled: root.editable && root.value("auto_sleep") === true && root.value(timerRow.modelData) > root.minMinutes(timerRow.modelData)
               onClicked: root.stage(timerRow.modelData, root.value(timerRow.modelData) - 1)
             }
             PlainText {
@@ -92,7 +93,7 @@ ColumnLayout {
       PlainText { Layout.fillWidth: true; text: strings.t("accessoryHelp") }
       Ui.Button {
         objectName: "readAccessory"
-        Layout.fillWidth: true; text: strings.t("readAccessory"); focusable: true
+        Layout.fillWidth: true; text: strings.t("readAccessory"); bordered: true; focusable: true
         visible: !root.accessoryKnown
         enabled: root.editable
         foreground: Commons.Color.popups.text
@@ -100,12 +101,17 @@ ColumnLayout {
       }
       PlainText { Layout.fillWidth: true; visible: !!root.state.accessoryError; text: root.state.accessoryError || ""; color: Commons.Color.urgent }
       Ui.Dropdown {
+        id: accessorySwitch
         objectName: "accessorySwitch"
         Layout.fillWidth: true; label: strings.t("accessorySwitch")
         visible: root.accessoryKnown; enabled: root.editable
-        value: root.value("accessory") || ""
         options: [{value: "knob", label: strings.t("accessoryKnob")}, {value: "button", label: strings.t("accessoryButton")}]
         onChanged: function(value) { root.stage("accessory", value) }
+        Binding {
+          target: accessorySwitch
+          property: "value"
+          value: root.value("accessory") || ""
+        }
       }
       PlainText { Layout.fillWidth: true; text: strings.t("settingsHelp") }
     }
