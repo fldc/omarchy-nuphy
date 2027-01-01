@@ -7,8 +7,8 @@ Ui.Panel {
   id: root
   moduleName: "local.nuphy"
   ipcTarget: "nuphy"
-  implicitWidth: Style.bar.iconSlot
-  implicitHeight: Style.bar.iconSlot
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
   readonly property var service: bar && bar.shell ? bar.shell.serviceFor("local.nuphy") : null
 
   Ui.BarIconButton {
